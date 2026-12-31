@@ -111,7 +111,7 @@ export const LiveStatusBadge: React.FC<LiveStatusBadgeProps> = ({
           : 'border-[#610C1B]/40 bg-gradient-to-r from-[#610C1B]/10 via-[#FAF5E8] to-transparent'
       } ${className}`}
     >
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-left w-full">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 text-left w-full">
         {/* Left Side: Icon + Live Dot + Left-aligned Status & SubText */}
         <div className="flex items-center gap-3 text-left w-full sm:w-auto flex-1 min-w-0">
           <div
@@ -144,7 +144,7 @@ export const LiveStatusBadge: React.FC<LiveStatusBadgeProps> = ({
                 }`}
               />
               <h4
-                className={`font-bold text-[#1A0409] text-left truncate sm:overflow-visible ${
+                className={`font-bold text-[#1A0409] text-left break-words ${
                   language === 'ml'
                     ? 'text-xs sm:text-sm font-malayalam-sans leading-tight'
                     : 'text-xs sm:text-sm md:text-base font-cinzel leading-tight'
@@ -156,10 +156,10 @@ export const LiveStatusBadge: React.FC<LiveStatusBadgeProps> = ({
 
             {showDetail && (
               <p
-                className={`text-[#5A382A] text-left mt-0.5 font-medium truncate sm:overflow-visible ${
+                className={`text-[#5A382A] text-left mt-0.5 font-medium break-words ${
                   language === 'ml'
-                    ? 'text-[11px] sm:text-xs font-malayalam-sans leading-tight'
-                    : 'text-xs sm:text-sm leading-tight'
+                    ? 'text-[11px] sm:text-xs font-malayalam-sans leading-snug'
+                    : 'text-xs sm:text-sm leading-snug'
                 }`}
               >
                 {subText[language]}
