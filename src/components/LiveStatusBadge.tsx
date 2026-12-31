@@ -60,6 +60,10 @@ export const LiveStatusBadge: React.FC<LiveStatusBadgeProps> = ({
   }
 
   const { isOpen, statusText, subText, badgeColor } = status;
+  const fullSubText = subText[language];
+  const bracketMatch = fullSubText.match(/^(.*?)\s*(\(.*\))\s*$/);
+  const subTextMain = bracketMatch ? bracketMatch[1] : fullSubText;
+  const subTextBracket = bracketMatch ? bracketMatch[2] : null;
 
   if (compact) {
     return (
@@ -103,15 +107,15 @@ export const LiveStatusBadge: React.FC<LiveStatusBadgeProps> = ({
 
   return (
     <div
-      className={`glass-panel rounded-2xl p-3 sm:p-4 md:px-5 md:py-3.5 border transition-all shadow-md text-left ${
+      className={`rounded-2xl p-3 sm:p-4 md:px-5 md:py-3.5 border transition-all shadow-lg shadow-black/25 text-left ${
         isOpen
-          ? 'border-[#1F4E34]/50 bg-gradient-to-r from-[#1F4E34]/10 via-[#FAF5E8] to-transparent'
+          ? 'border-[#1F4E34]/45 bg-gradient-to-r from-[#EFF7F1] via-[#FCFDFB] to-[#F7FBF8]'
           : badgeColor === 'amber'
-          ? 'border-[#C99738]/50 bg-gradient-to-r from-[#C99738]/15 via-[#FAF5E8] to-transparent'
-          : 'border-[#610C1B]/40 bg-gradient-to-r from-[#610C1B]/10 via-[#FAF5E8] to-transparent'
+          ? 'border-[#C99738]/60 bg-gradient-to-r from-[#FFF8E6] via-[#FFFDF8] to-[#FAF5E8]'
+          : 'border-[#610C1B]/35 bg-gradient-to-r from-[#FCF0F2] via-[#FFFDFB] to-[#FAF5E8]'
       } ${className}`}
     >
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-left w-full">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 text-left w-full">
         {/* Left Side: Icon + Live Dot + Left-aligned Status & SubText */}
         <div className="flex items-center gap-3 text-left w-full sm:w-auto flex-1 min-w-0">
           <div
@@ -144,7 +148,7 @@ export const LiveStatusBadge: React.FC<LiveStatusBadgeProps> = ({
                 }`}
               />
               <h4
-                className={`font-bold text-[#1A0409] text-left truncate sm:overflow-visible ${
+                className={`font-bold text-[#1A0409] text-left break-words ${
                   language === 'ml'
                     ? 'text-xs sm:text-sm font-malayalam-sans leading-tight'
                     : 'text-xs sm:text-sm md:text-base font-cinzel leading-tight'
@@ -155,15 +159,28 @@ export const LiveStatusBadge: React.FC<LiveStatusBadgeProps> = ({
             </div>
 
             {showDetail && (
-              <p
-                className={`text-[#5A382A] text-left mt-0.5 font-medium truncate sm:overflow-visible ${
-                  language === 'ml'
-                    ? 'text-[11px] sm:text-xs font-malayalam-sans leading-tight'
-                    : 'text-xs sm:text-sm leading-tight'
-                }`}
-              >
-                {subText[language]}
-              </p>
+              <div className="mt-0.5 text-left">
+                <p
+                  className={`text-[#5A382A] text-left font-medium break-words ${
+                    language === 'ml'
+                      ? 'text-[11px] sm:text-xs font-malayalam-sans leading-snug'
+                      : 'text-xs sm:text-sm leading-snug'
+                  }`}
+                >
+                  {subTextMain}
+                </p>
+                {subTextBracket && (
+                  <p
+                    className={`text-[#8C6219] text-left font-medium mt-0.5 break-words ${
+                      language === 'ml'
+                        ? 'text-[10.5px] sm:text-[11px] font-malayalam-sans leading-tight'
+                        : 'text-[11px] sm:text-xs leading-tight'
+                    }`}
+                  >
+                    {subTextBracket}
+                  </p>
+                )}
+              </div>
             )}
           </div>
         </div>
@@ -172,7 +189,7 @@ export const LiveStatusBadge: React.FC<LiveStatusBadgeProps> = ({
         <div className="flex items-center justify-end flex-shrink-0 w-full sm:w-auto">
           <Link
             href="/timings"
-            className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] uppercase tracking-wider font-bold text-[#8C6219] hover:text-[#FAF5E8] bg-[#FAF5E8] hover:bg-[#610C1B] border border-[#E4D5AE] hover:border-[#610C1B] px-3.5 py-1.5 rounded-full shadow-xs hover:shadow-md transition-all cursor-pointer group whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] uppercase tracking-wider font-bold text-[#610C1B] hover:text-[#FAF5E8] bg-[#F5E8C7] hover:bg-[#610C1B] border border-[#C99738] hover:border-[#610C1B] px-3.5 py-1.5 rounded-full shadow-sm hover:shadow-md transition-all cursor-pointer group whitespace-nowrap"
           >
             <span
               className={
