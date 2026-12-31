@@ -11,16 +11,39 @@ function escapeHtml(str: string): string {
     .replace(/'/g, '&#039;');
 }
 
+function safeJsonForScript(value: unknown): string {
+  return JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
+
+function sanitizeInternalRedirect(target: string | null | undefined): string {
+  if (!target || typeof target !== 'string') return '/profile';
+  if (target.startsWith('/') && !target.startsWith('//') && !target.includes('\\')) {
+    return target;
+  }
+  return '/profile';
+}
+
+const ALLOWED_CALLBACK_PATHS = new Set([
+  '/auth/callback/google',
+  '/api/auth/google/callback',
+  '/api/auth/callback/google',
+]);
+
 /**
  * Handles Google OAuth 2.0 redirect callback directly.
  * Exchanges authorization code with Google for tokens and userinfo,
  * upserts devotee into Supabase profiles, establishes session, and redirects.
  */
 export async function handleGoogleOAuthCallback(request: NextRequest) {
-  // Resolve accurate origin
+  // Resolve accurate origin (never overwrite with untrusted OAuth state data)
   const host = request.headers.get('x-forwarded-host') || request.headers.get('host') || request.nextUrl.host;
   const proto = request.headers.get('x-forwarded-proto') || (host.includes('localhost') ? 'http' : 'https');
-  let origin = `${proto}://${host}`;
+  const origin = `${proto}://${host}`;
 
   // IP rate limiting against brute force
   const clientIp = getClientIp(request);
@@ -37,14 +60,17 @@ export async function handleGoogleOAuthCallback(request: NextRequest) {
   const stateRaw = searchParams.get('state');
 
   let redirectTarget = '/profile';
-  let callbackPath = request.nextUrl.pathname;
+  let callbackPath = ALLOWED_CALLBACK_PATHS.has(request.nextUrl.pathname)
+    ? request.nextUrl.pathname
+    : '/auth/callback/google';
 
   if (stateRaw) {
     try {
       const stateObj = JSON.parse(Buffer.from(stateRaw, 'base64url').toString('utf8'));
-      if (stateObj.redirect) redirectTarget = stateObj.redirect;
-      if (stateObj.origin) origin = stateObj.origin;
-      if (stateObj.callbackPath) callbackPath = stateObj.callbackPath;
+      redirectTarget = sanitizeInternalRedirect(stateObj.redirect);
+      if (stateObj.callbackPath && ALLOWED_CALLBACK_PATHS.has(stateObj.callbackPath)) {
+        callbackPath = stateObj.callbackPath;
+      }
     } catch {
       // ignore state parsing issues
     }
@@ -150,7 +176,7 @@ export async function handleGoogleOAuthCallback(request: NextRequest) {
       console.warn('Supabase profile sync note:', dbErr);
     }
 
-    const destinationUrl = redirectTarget.startsWith('http') ? redirectTarget : `${origin}${redirectTarget.startsWith('/') ? '' : '/'}${redirectTarget}`;
+    const destinationUrl = `${origin}${sanitizeInternalRedirect(redirectTarget)}`;
 
     // 5. Render temple-branded transitional page that securely writes session into localStorage and navigates
     const html = `<!DOCTYPE html>
@@ -223,7 +249,7 @@ export async function handleGoogleOAuthCallback(request: NextRequest) {
   </div>
   <script>
     try {
-      const devotee = ${JSON.stringify(devoteeProfile)};
+      const devotee = ${safeJsonForScript(devoteeProfile)};
       localStorage.setItem('puliyannoor_devotee_user_session', JSON.stringify(devotee));
       
       try {
@@ -251,17 +277,19 @@ export async function handleGoogleOAuthCallback(request: NextRequest) {
     }
 
     setTimeout(function() {
-      window.location.replace(${JSON.stringify(destinationUrl)});
+      window.location.replace(${safeJsonForScript(destinationUrl)});
     }, 150);
   </script>
 </body>
 </html>`;
 
+    const secureFlag = proto === 'https' ? '; Secure' : '';
+
     return new NextResponse(html, {
       status: 200,
       headers: {
         'Content-Type': 'text/html; charset=utf-8',
-        'Set-Cookie': `puliyannoor_devotee_session=${encodeURIComponent(devoteeProfile.id)}; Path=/; Max-Age=2592000; SameSite=Lax`,
+        'Set-Cookie': `puliyannoor_devotee_session=${encodeURIComponent(devoteeProfile.id)}; Path=/; Max-Age=2592000; HttpOnly; SameSite=Lax${secureFlag}`,
       },
     });
   } catch (err: any) {

@@ -28,10 +28,26 @@ export async function GET(request: NextRequest) {
     ''
   ).replace(/['"]/g, '').trim();
 
-  const searchParams = request.nextUrl.searchParams;
-  const redirectTarget = searchParams.get('redirect') || '/profile';
+  const ALLOWED_CALLBACK_PATHS = new Set([
+    '/auth/callback/google',
+    '/api/auth/google/callback',
+    '/api/auth/callback/google',
+  ]);
 
-  const callbackPath = searchParams.get('callback') || '/auth/callback/google';
+  const searchParams = request.nextUrl.searchParams;
+  const rawRedirect = searchParams.get('redirect') || '/profile';
+  // Prevent open redirects / phishing by allowing only internal relative paths
+  const redirectTarget =
+    rawRedirect.startsWith('/') &&
+    !rawRedirect.startsWith('//') &&
+    !rawRedirect.includes('\\')
+      ? rawRedirect
+      : '/profile';
+
+  const rawCallback = searchParams.get('callback') || '/auth/callback/google';
+  const callbackPath = ALLOWED_CALLBACK_PATHS.has(rawCallback)
+    ? rawCallback
+    : '/auth/callback/google';
   const redirectUri = process.env.GOOGLE_REDIRECT_URI || `${origin}${callbackPath}`;
 
   const stateData = {

@@ -12,6 +12,8 @@ function escapeHtml(str: string): string {
 }
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const OTP_REGEX = /^\d{6}$/;
+const ALLOWED_PURPOSES = new Set(['signup', 'forgot_password', 'delete_account', 'admin_reset']);
 
 export async function POST(req: Request) {
   try {
@@ -28,11 +30,18 @@ export async function POST(req: Request) {
       );
     }
 
-    const apiKey = process.env.RESEND_API_KEY || process.env.NEXT_PUBLIC_RESEND_API_KEY || '';
+    const apiKey = process.env.RESEND_API_KEY || '';
+    if (!apiKey) {
+      return NextResponse.json(
+        { success: false, error: 'Email service is not configured on the server' },
+        { status: 500 }
+      );
+    }
     const resend = new Resend(apiKey);
-    const { email, otp, purpose, name } = await req.json();
+    const body = await req.json();
+    const { email, otp, purpose, name } = body ?? {};
 
-    if (!email || !otp) {
+    if (typeof email !== 'string' || typeof otp !== 'string' || !email.trim() || !otp.trim()) {
       return NextResponse.json(
         { success: false, error: 'Email and OTP code are required' },
         { status: 400 }
@@ -40,10 +49,26 @@ export async function POST(req: Request) {
     }
 
     const cleanEmail = email.trim().toLowerCase();
+    const cleanOtp = otp.trim();
 
-    if (!EMAIL_REGEX.test(cleanEmail)) {
+    if (!EMAIL_REGEX.test(cleanEmail) || cleanEmail.length > 254) {
       return NextResponse.json(
         { success: false, error: 'Invalid email address format' },
+        { status: 400 }
+      );
+    }
+
+    // Strictly validate OTP format to prevent email HTML/phishing injection
+    if (!OTP_REGEX.test(cleanOtp)) {
+      return NextResponse.json(
+        { success: false, error: 'OTP must be a valid 6-digit code' },
+        { status: 400 }
+      );
+    }
+
+    if (purpose !== undefined && (typeof purpose !== 'string' || !ALLOWED_PURPOSES.has(purpose))) {
+      return NextResponse.json(
+        { success: false, error: 'Invalid verification purpose' },
         { status: 400 }
       );
     }
@@ -60,7 +85,8 @@ export async function POST(req: Request) {
       );
     }
 
-    const recipientName = name ? escapeHtml(name.trim()) : 'Devotee Pilgrim';
+    const safeRawName = typeof name === 'string' ? name.replace(/[\r\n]+/g, ' ').trim().slice(0, 80) : '';
+    const recipientName = safeRawName ? escapeHtml(safeRawName) : 'Devotee Pilgrim';
 
     // Purpose mapping for titles and descriptions
     let titleText = 'OTP Verification Code';
@@ -130,7 +156,7 @@ export async function POST(req: Request) {
                       Your 6-Digit Verification Code
                     </span>
                     <div style="font-size: 36px; font-weight: 800; letter-spacing: 8px; color: #610C1B; font-family: 'Courier New', Courier, monospace; margin: 6px 0;">
-                      ${otp}
+                      ${cleanOtp}
                     </div>
                     <span style="display: block; color: #7A5835; font-size: 11px; margin-top: 8px;">
                       ⏱️ Valid for 10 minutes. Do not share this code with anyone.
@@ -174,7 +200,7 @@ export async function POST(req: Request) {
     const data = await resend.emails.send({
       from: fromAddress,
       to: [cleanEmail],
-      subject: `[${otp}] ${titleText} - Puliyannoor Temple`,
+      subject: `[${cleanOtp}] ${titleText} - Puliyannoor Temple`,
       html: emailHtml,
     });
 
