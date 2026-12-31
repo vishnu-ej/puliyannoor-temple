@@ -94,7 +94,7 @@ export const TimingsSection: React.FC<{ hideHeader?: boolean }> = ({ hideHeader 
               <span>Daily Pooja Rituals & Darshan</span>
             </div>
             <span className="text-xs text-[#E6BE65] font-medium hidden sm:inline-block">
-              Morning: 4:30 AM – 10:00 AM | Evening: 5:00 PM – 8:00 PM
+              Morning: 5:00 AM – 10:30 AM | Evening: 5:30 PM – 7:00 PM
             </span>
           </div>
 
@@ -155,11 +155,11 @@ export const TimingsSection: React.FC<{ hideHeader?: boolean }> = ({ hideHeader 
             <Info className="w-5 h-5 text-[#8C6219] flex-shrink-0 mt-0.5" />
             <div className="text-xs sm:text-sm text-[#5A382A]">
               <strong className="text-[#38050E] block font-cinzel mb-0.5">
-                Midday Temple Closure (10:00 AM – 5:00 PM)
+                Midday Temple Closure (10:30 AM – 5:30 PM)
               </strong>
               {language === 'en'
-                ? 'The sanctum remains closed after Ucha Pooja and re-opens at 5:00 PM for the evening Deeparadhana session.'
-                : 'ഉച്ചപൂജയ്ക്ക് ശേഷം നടയടച്ച് വൈകുന്നേരം 5:00 മണിക്ക് വീണ്ടും ദർശനത്തിനായി തുറക്കുന്നു.'}
+                ? 'The sanctum remains closed after Ucha Pooja and re-opens at 5:30 PM for the evening Deeparadhana session.'
+                : 'ഉച്ചപൂജയ്ക്ക് ശേഷം നടയടച്ച് വൈകുന്നേരം 5:30 മണിക്ക് വീണ്ടും ദർശനത്തിനായി തുറക്കുന്നു.'}
             </div>
           </div>
 

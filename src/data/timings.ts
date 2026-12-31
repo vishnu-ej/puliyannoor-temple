@@ -7,17 +7,17 @@ export const POOJA_TIMINGS: PoojaTiming[] = [
       en: 'Nirmalyam & Morning Darshan',
       ml: 'നിർമ്മാല്യ ദർശനവും പ്രഭാത പൂജയും',
     },
-    time: '4:00 AM',
+    time: '5:00 AM',
     timeLabel: {
-      en: '4:00 AM – 5:00 AM',
-      ml: 'രാവിലെ 4:00 – 5:00',
+      en: '5:00 AM – 5:30 AM',
+      ml: 'രാവിലെ 5:00 – 5:30',
     },
     period: 'morning',
-    startMinutes: 240, // 4:00 AM
-    endMinutes: 300,   // 5:00 AM
+    startMinutes: 300, // 5:00 AM
+    endMinutes: 330,   // 5:30 AM
     description: {
-      en: 'The sanctum doors open at 4:00 AM to reveal Mahadeva in the prior evening’s sacred floral decorations (Nirmalyam). Extremely auspicious for meditation and prayers.',
-      ml: 'പുലർച്ചെ 4:00 മണിക്ക് നടതുറപ്പ്. തലേദിവസത്തെ പൂക്കളോടെ ഭഗവാനെ ദർശിക്കുന്ന നിർമ്മാല്യ ദർശനം. അതീവ പുണ്യകരവും മനസ്സമാധാനദായകവുമാണ്.',
+      en: 'The sanctum doors open at 5:00 AM to reveal Mahadeva in the prior evening’s sacred floral decorations (Nirmalyam). Extremely auspicious for meditation and prayers.',
+      ml: 'പുലർച്ചെ 5:00 മണിക്ക് നടതുറപ്പ്. തലേദിവസത്തെ പൂക്കളോടെ ഭഗവാനെ ദർശിക്കുന്ന നിർമ്മാല്യ ദർശനം. അതീവ പുണ്യകരവും മനസ്സമാധാനദായകവുമാണ്.',
     },
     isVerified: true,
   },
@@ -69,15 +69,15 @@ export const POOJA_TIMINGS: PoojaTiming[] = [
     },
     time: '9:30 AM',
     timeLabel: {
-      en: '9:30 AM – 10:00 AM',
-      ml: 'രാവിലെ 9:30 – 10:00',
+      en: '9:30 AM – 10:30 AM',
+      ml: 'രാവിലെ 9:30 – 10:30',
     },
     period: 'morning',
     startMinutes: 570, // 9:30 AM
-    endMinutes: 600,   // 10:00 AM
+    endMinutes: 630,   // 10:30 AM
     description: {
-      en: 'Midday major pooja, concluding the morning darshan with Deeparadhana before the shrine closes at 10:00 AM for the afternoon recess.',
-      ml: 'ഉച്ചപൂജ, മഹാദീപാരാധന. തുടർന്ന് രാവിലെ 10:00 മണിക്ക് ക്ഷേത്രനട അടയ്ക്കുന്നു.',
+      en: 'Midday major pooja, concluding the morning darshan with Deeparadhana before the shrine closes at 10:30 AM for the afternoon recess.',
+      ml: 'ഉച്ചപൂജ, മഹാദീപാരാധന. തുടർന്ന് രാവിലെ 10:30 മണിക്ക് ക്ഷേത്രനട അടയ്ക്കുന്നു.',
     },
     isVerified: true,
   },
@@ -163,8 +163,8 @@ export interface LiveTempleStatus {
 export function calculateLiveTempleStatus(date = new Date()): LiveTempleStatus {
   const currentMinutes = date.getHours() * 60 + date.getMinutes();
 
-  // Morning Session: 4:00 AM (240) to 10:00 AM (600)
-  if (currentMinutes >= 240 && currentMinutes < 600) {
+  // Morning Session: 5:00 AM (300) to 10:30 AM (630)
+  if (currentMinutes >= 300 && currentMinutes < 630) {
     const activePooja = POOJA_TIMINGS.find(
       (p) => currentMinutes >= p.startMinutes && currentMinutes <= p.endMinutes
     );
@@ -178,10 +178,10 @@ export function calculateLiveTempleStatus(date = new Date()): LiveTempleStatus {
       subText: {
         en: activePooja
           ? `Current Ritual: ${activePooja.name.en}`
-          : 'Morning session closes at 10:00 AM',
+          : 'Morning session closes at 10:30 AM',
         ml: activePooja
           ? `നിലവിലെ ചടങ്ങ്: ${activePooja.name.ml}`
-          : 'രാവിലത്തെ ദർശനം 10:00 മണിക്ക് അവസാനിക്കും',
+          : 'രാവിലത്തെ ദർശനം 10:30 മണിക്ക് അവസാനിക്കും',
       },
       currentOrNextPoojaName: activePooja
         ? activePooja.name
@@ -190,8 +190,8 @@ export function calculateLiveTempleStatus(date = new Date()): LiveTempleStatus {
     };
   }
 
-  // Afternoon Break: 10:00 AM (600) to 5:30 PM (1050)
-  if (currentMinutes >= 600 && currentMinutes < 1050) {
+  // Afternoon Break: 10:30 AM (630) to 5:30 PM (1050)
+  if (currentMinutes >= 630 && currentMinutes < 1050) {
     const remainingMins = 1050 - currentMinutes;
     const hours = Math.floor(remainingMins / 60);
     const mins = remainingMins % 60;
@@ -242,12 +242,12 @@ export function calculateLiveTempleStatus(date = new Date()): LiveTempleStatus {
     };
   }
 
-  // Night / Pre-dawn: 7:00 PM (1140) to 4:00 AM (240)
+  // Night / Pre-dawn: 7:00 PM (1140) to 5:00 AM (300)
   let remainingMinsToDawn = 0;
   if (currentMinutes >= 1140) {
-    remainingMinsToDawn = 1440 - currentMinutes + 240;
+    remainingMinsToDawn = 1440 - currentMinutes + 300;
   } else {
-    remainingMinsToDawn = 240 - currentMinutes;
+    remainingMinsToDawn = 300 - currentMinutes;
   }
   const hours = Math.floor(remainingMinsToDawn / 60);
   const mins = remainingMinsToDawn % 60;
@@ -259,12 +259,12 @@ export function calculateLiveTempleStatus(date = new Date()): LiveTempleStatus {
       ml: 'രാത്രി നട അടച്ചിരിക്കുന്നു',
     },
     subText: {
-      en: `Nirmalyam & Morning Darshan opens at 4:00 AM (in ~${hours} hr ${mins} min)`,
-      ml: `നിർമ്മാല്യ ദർശനത്തിനായി പുലർച്ചെ 4:00ന് നട തുറക്കും (~${hours} മണിക്കൂർ ${mins} മിനിറ്റ്)`,
+      en: `Nirmalyam & Morning Darshan opens at 5:00 AM (in ~${hours} hr ${mins} min)`,
+      ml: `നിർമ്മാല്യ ദർശനത്തിനായി പുലർച്ചെ 5:00ന് നട തുറക്കും (~${hours} മണിക്കൂർ ${mins} മിനിറ്റ്)`,
     },
     currentOrNextPoojaName: {
-      en: 'Nirmalyam Darshan (4:00 AM)',
-      ml: 'നിർമ്മാല്യ ദർശനം (പുലർച്ചെ 4:00)',
+      en: 'Nirmalyam Darshan (5:00 AM)',
+      ml: 'നിർമ്മാല്യ ദർശനം (പുലർച്ചെ 5:00)',
     },
     badgeColor: 'crimson',
   };
